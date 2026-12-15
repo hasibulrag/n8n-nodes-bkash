@@ -4,9 +4,8 @@
 # provenance (since May 1 2026). Provenance lets anyone verify that the
 # package was built by this workflow, from this repository and commit.
 #
-# Triggers: a published GitHub release, or a pushed tag v*.
-# `gh release create v0.1.0` fires both events. The "already published?"
-# check below makes the second run a no-op.
+# Trigger: a published GitHub release only. A tag push is not a trigger, so
+# creating a release (which also creates its tag) starts exactly one run.
 #
 # ── One-time setup (pick one) ───────────────────────────────────────────────
 # A) npm Trusted Publishing (OIDC, recommended, no secrets):
@@ -29,9 +28,6 @@ name: Publish
 on:
   release:
     types: [published]
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   # Mint the OIDC token used for Trusted Publishing and provenance.
