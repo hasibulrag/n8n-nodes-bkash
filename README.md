@@ -1,5 +1,7 @@
 # n8n-nodes-bkash
 
+[![npm version](https://img.shields.io/npm/v/n8n-nodes-bkash.svg)](https://www.npmjs.com/package/n8n-nodes-bkash)
+
 An n8n community node for the [bKash](https://www.bkash.com/) Payment Gateway, built on the **Tokenized Checkout API (v1.2.0-beta)**. Use it to create, execute, query and refund bKash payments, and to manage wallet agreements, from your n8n workflows.
 
 > **Unofficial.** bKash Limited did not make this package and does not endorse or support it. "bKash" is a trademark of bKash Limited. Test everything in the sandbox before you take real money.

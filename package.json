@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-bkash",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Unofficial n8n community node for the bKash Payment Gateway (Tokenized Checkout API)",
 	"license": "MIT",
 	"homepage": "https://github.com/hasibulrag/n8n-nodes-bkash#readme",

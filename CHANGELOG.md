@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Changed
+
+- Releases are now published with npm Trusted Publishing (OIDC) from GitHub Actions. No npm token is stored in the repository.
+- README shows the npm version badge.
+
 ## [0.1.0] - 2026-12-15
 
 First public release.
@@ -23,4 +30,5 @@ First public release.
 - Example workflow `examples/payment-flow.json`.
 - GitHub Actions CI, plus npm publishing with provenance.
 
+[0.1.1]: https://github.com/hasibulrag/n8n-nodes-bkash/releases/tag/v0.1.1
 [0.1.0]: https://github.com/hasibulrag/n8n-nodes-bkash/releases/tag/v0.1.0
