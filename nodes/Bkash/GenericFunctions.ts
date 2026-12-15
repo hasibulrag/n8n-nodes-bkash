@@ -1,9 +1,4 @@
-import type {
-	IDataObject,
-	IExecuteFunctions,
-	IHttpRequestOptions,
-	JsonObject,
-} from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions, IHttpRequestOptions, JsonObject } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
 
 import { BKASH_SUCCESS_CODE, BKASH_TIMEOUT_MS, getBkashBaseUrl } from './constants';
@@ -29,7 +24,7 @@ export async function bkashApiRequest(
 
 	const options: IHttpRequestOptions = {
 		method: 'POST',
-		baseURL: getBkashBaseUrl(credentials.environment),
+		baseURL: getBkashBaseUrl(credentials),
 		url: endpoint,
 		headers: {
 			Accept: 'application/json',

@@ -21,7 +21,12 @@ const fakeCredentials = {
 };
 
 /** Builds a minimal IExecuteFunctions mock. */
-function mockExecuteFunctions({ params, response, continueOnFail = false, items = [{ json: {} }] }) {
+function mockExecuteFunctions({
+	params,
+	response,
+	continueOnFail = false,
+	items = [{ json: {} }],
+}) {
 	const calls = [];
 	const ctx = {
 		getInputData: () => items,
@@ -32,7 +37,12 @@ function mockExecuteFunctions({ params, response, continueOnFail = false, items 
 			throw new Error(`Unexpected parameter: ${name}`);
 		},
 		getCredentials: async () => fakeCredentials,
-		getNode: () => ({ name: 'bKash', type: 'n8n-nodes-bkash.bkash', typeVersion: 1, parameters: {} }),
+		getNode: () => ({
+			name: 'bKash',
+			type: 'n8n-nodes-bkash.bkash',
+			typeVersion: 1,
+			parameters: {},
+		}),
 		continueOnFail: () => continueOnFail,
 		helpers: {
 			httpRequestWithAuthentication: async function (credentialName, options) {
@@ -81,14 +91,22 @@ test('credential: production environment uses the production host', async () => 
 			},
 		},
 	};
-	await credential.preAuthentication.call(helper, { ...fakeCredentials, environment: 'production' });
+	await credential.preAuthentication.call(helper, {
+		...fakeCredentials,
+		environment: 'production',
+	});
 	assert.equal(url, 'https://tokenized.pay.bka.sh/v1.2.0-beta/tokenized/checkout/token/grant');
 });
 
 test('credential: failed grant throws with bKash statusMessage', async () => {
 	const credential = new BkashApi();
 	const helper = {
-		helpers: { httpRequest: async () => ({ statusCode: '2079', statusMessage: 'Invalid username and password' }) },
+		helpers: {
+			httpRequest: async () => ({
+				statusCode: '2079',
+				statusMessage: 'Invalid username and password',
+			}),
+		},
 	};
 	await assert.rejects(
 		credential.preAuthentication.call(helper, fakeCredentials),
@@ -123,7 +141,11 @@ test('node: Payment → Create sends mode 0011 checkout body', async () => {
 			payerReference: '01770618575',
 			additionalFields: {},
 		},
-		response: { statusCode: '0000', paymentID: 'TR0011abc', bkashURL: 'https://sandbox.payment.bkash.com/?paymentId=TR0011abc' },
+		response: {
+			statusCode: '0000',
+			paymentID: 'TR0011abc',
+			bkashURL: 'https://sandbox.payment.bkash.com/?paymentId=TR0011abc',
+		},
 	});
 
 	const [out] = await node.execute.call(ctx);
@@ -188,14 +210,46 @@ test('node: Payment → Execute sends paymentID to the execute endpoint', async 
 
 test('node: other operations hit the right endpoints', async () => {
 	const cases = [
-		[{ resource: 'payment', operation: 'query', paymentID: 'P1' }, '/tokenized/checkout/payment/status', { paymentID: 'P1' }],
-		[{ resource: 'agreement', operation: 'create', payerReference: 'r', callbackURL: 'https://c' }, '/tokenized/checkout/create', { mode: '0000', payerReference: 'r', callbackURL: 'https://c' }],
-		[{ resource: 'agreement', operation: 'execute', paymentID: 'P2' }, '/tokenized/checkout/execute', { paymentID: 'P2' }],
-		[{ resource: 'agreement', operation: 'query', agreementID: 'A1' }, '/tokenized/checkout/agreement/status', { agreementID: 'A1' }],
-		[{ resource: 'agreement', operation: 'cancel', agreementID: 'A1' }, '/tokenized/checkout/agreement/cancel', { agreementID: 'A1' }],
-		[{ resource: 'transaction', operation: 'search', trxID: 'T1' }, '/tokenized/checkout/general/searchTransaction', { trxID: 'T1' }],
 		[
-			{ resource: 'transaction', operation: 'refund', paymentID: 'P3', trxID: 'T3', amount: 25, reason: 'damaged', sku: 'SKU-1' },
+			{ resource: 'payment', operation: 'query', paymentID: 'P1' },
+			'/tokenized/checkout/payment/status',
+			{ paymentID: 'P1' },
+		],
+		[
+			{ resource: 'agreement', operation: 'create', payerReference: 'r', callbackURL: 'https://c' },
+			'/tokenized/checkout/create',
+			{ mode: '0000', payerReference: 'r', callbackURL: 'https://c' },
+		],
+		[
+			{ resource: 'agreement', operation: 'execute', paymentID: 'P2' },
+			'/tokenized/checkout/execute',
+			{ paymentID: 'P2' },
+		],
+		[
+			{ resource: 'agreement', operation: 'query', agreementID: 'A1' },
+			'/tokenized/checkout/agreement/status',
+			{ agreementID: 'A1' },
+		],
+		[
+			{ resource: 'agreement', operation: 'cancel', agreementID: 'A1' },
+			'/tokenized/checkout/agreement/cancel',
+			{ agreementID: 'A1' },
+		],
+		[
+			{ resource: 'transaction', operation: 'search', trxID: 'T1' },
+			'/tokenized/checkout/general/searchTransaction',
+			{ trxID: 'T1' },
+		],
+		[
+			{
+				resource: 'transaction',
+				operation: 'refund',
+				paymentID: 'P3',
+				trxID: 'T3',
+				amount: 25,
+				reason: 'damaged',
+				sku: 'SKU-1',
+			},
 			'/tokenized/checkout/payment/refund',
 			{ paymentID: 'P3', amount: '25.00', trxID: 'T3', sku: 'SKU-1', reason: 'damaged' },
 		],
@@ -248,9 +302,44 @@ test('node: continueOnFail returns an error item per failed input and keeps goin
 
 test('node: rejects a zero amount before calling bKash', async () => {
 	const { ctx, calls } = mockExecuteFunctions({
-		params: { resource: 'transaction', operation: 'refund', paymentID: 'P', trxID: 'T', amount: 0, reason: 'r', sku: 's' },
+		params: {
+			resource: 'transaction',
+			operation: 'refund',
+			paymentID: 'P',
+			trxID: 'T',
+			amount: 0,
+			reason: 'r',
+			sku: 's',
+		},
 		response: { statusCode: '0000' },
 	});
 	await assert.rejects(new Bkash().execute.call(ctx), /Amount must be a number greater than 0/);
 	assert.equal(calls.length, 0);
+});
+
+test('credential: custom environment uses the custom base URL without trailing slash', async () => {
+	const credential = new BkashApi();
+	let url;
+	const helper = {
+		helpers: {
+			httpRequest: async (options) => {
+				url = options.url;
+				return { statusCode: '0000', id_token: 't' };
+			},
+		},
+	};
+	await credential.preAuthentication.call(helper, {
+		...fakeCredentials,
+		environment: 'custom',
+		customBaseUrl: ' http://localhost:4000/ ',
+	});
+	assert.equal(url, 'http://localhost:4000/tokenized/checkout/token/grant');
+	await assert.rejects(
+		credential.preAuthentication.call(helper, {
+			...fakeCredentials,
+			environment: 'custom',
+			customBaseUrl: '',
+		}),
+		/Custom Base URL/,
+	);
 });

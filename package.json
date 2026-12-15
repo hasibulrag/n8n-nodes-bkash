@@ -33,6 +33,7 @@
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
 		"test": "n8n-node build && node --test",
+		"mock": "node mock-server/mock-bkash.js",
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease"
 	},

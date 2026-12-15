@@ -23,13 +23,13 @@ You need merchant API credentials from bKash. For the sandbox, request them on t
 
 In n8n, create a **bKash API** credential:
 
-| Field | Description |
-| --- | --- |
+| Field       | Description                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Environment | **Sandbox** (`https://tokenized.sandbox.bka.sh/v1.2.0-beta`) or **Production** (`https://tokenized.pay.bka.sh/v1.2.0-beta`) |
-| Username | Merchant API username |
-| Password | Merchant API password |
-| App Key | `app_key` for your merchant app |
-| App Secret | `app_secret` for your merchant app |
+| Username    | Merchant API username                                                                                                       |
+| Password    | Merchant API password                                                                                                       |
+| App Key     | `app_key` for your merchant app                                                                                             |
+| App Secret  | `app_secret` for your merchant app                                                                                          |
 
 ### How the token is handled
 
@@ -46,17 +46,17 @@ Things to know:
 
 ## Operations
 
-| Resource | Operation | bKash endpoint | What it does |
-| --- | --- | --- | --- |
-| Payment | Create | `POST /tokenized/checkout/create` | Creates a payment (mode `0011` checkout, or `0001` with an agreement) and returns `paymentID` and the `bkashURL` to send the customer to. |
-| Payment | Execute | `POST /tokenized/checkout/execute` | Completes the payment after the customer approves it. Returns `trxID` and `transactionStatus`. **Use Query only if Execute fails or times out.** |
-| Payment | Query | `POST /tokenized/checkout/payment/status` | Gets the current status of a payment. |
-| Agreement | Create | `POST /tokenized/checkout/create` (mode `0000`) | Starts linking a customer wallet and returns a `bkashURL`. |
-| Agreement | Execute | `POST /tokenized/checkout/execute` | Finishes linking the wallet and returns the `agreementID`. |
-| Agreement | Query | `POST /tokenized/checkout/agreement/status` | Gets the status of an agreement. |
-| Agreement | Cancel | `POST /tokenized/checkout/agreement/cancel` | Cancels an agreement. |
-| Transaction | Search | `POST /tokenized/checkout/general/searchTransaction` | Looks up a transaction by `trxID`. |
-| Transaction | Refund | `POST /tokenized/checkout/payment/refund` | Refunds all or part of a payment (`paymentID`, `trxID`, `amount`, `reason`, `sku`). |
+| Resource    | Operation | bKash endpoint                                       | What it does                                                                                                                                     |
+| ----------- | --------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Payment     | Create    | `POST /tokenized/checkout/create`                    | Creates a payment (mode `0011` checkout, or `0001` with an agreement) and returns `paymentID` and the `bkashURL` to send the customer to.        |
+| Payment     | Execute   | `POST /tokenized/checkout/execute`                   | Completes the payment after the customer approves it. Returns `trxID` and `transactionStatus`. **Use Query only if Execute fails or times out.** |
+| Payment     | Query     | `POST /tokenized/checkout/payment/status`            | Gets the current status of a payment.                                                                                                            |
+| Agreement   | Create    | `POST /tokenized/checkout/create` (mode `0000`)      | Starts linking a customer wallet and returns a `bkashURL`.                                                                                       |
+| Agreement   | Execute   | `POST /tokenized/checkout/execute`                   | Finishes linking the wallet and returns the `agreementID`.                                                                                       |
+| Agreement   | Query     | `POST /tokenized/checkout/agreement/status`          | Gets the status of an agreement.                                                                                                                 |
+| Agreement   | Cancel    | `POST /tokenized/checkout/agreement/cancel`          | Cancels an agreement.                                                                                                                            |
+| Transaction | Search    | `POST /tokenized/checkout/general/searchTransaction` | Looks up a transaction by `trxID`.                                                                                                               |
+| Transaction | Refund    | `POST /tokenized/checkout/payment/refund`            | Refunds all or part of a payment (`paymentID`, `trxID`, `amount`, `reason`, `sku`).                                                              |
 
 Behaviour that applies to every operation:
 
@@ -99,6 +99,27 @@ A ready-to-import example is in [`examples/payment-flow.json`](examples/payment-
 - bKash publishes sandbox test wallets, along with their OTP and PIN, on the developer portal. They have changed over time, so take the current values from the portal or from your onboarding email. This README doesn't repeat them.
 - Sandbox payments move no real money, but the grant limit of two calls per hour applies there too.
 - To test errors, try an invalid paymentID with Query, or Execute the same payment twice. Both return non-`0000` status codes.
+
+### Testing without bKash credentials (mock server)
+
+bKash only issues sandbox credentials during merchant onboarding. Until you have them, run the bundled mock server, which answers like the Tokenized Checkout API and serves a fake payment page:
+
+```bash
+npm run mock
+```
+
+In n8n, create a **bKash API** credential with:
+
+| Field                | Value                                |
+| -------------------- | ------------------------------------ |
+| Environment          | Custom URL                           |
+| Custom Base URL      | `http://localhost:4000`              |
+| Username / Password  | `sandboxUser` / `sandboxPass`        |
+| App Key / App Secret | `sandboxAppKey` / `sandboxAppSecret` |
+
+Open the `bkashURL` from **Payment → Create** in a browser and pay with a sandbox test wallet (`01770618575`, OTP `123456`, PIN `12121`; `01823074817` fails with insufficient balance). Then run **Payment → Execute**. A dashboard at `http://localhost:4000/` lists every payment.
+
+Settings are environment variables, documented at the top of `mock-server/mock-bkash.js`. Useful ones: `TOKEN_TTL_SECONDS=60` to test token expiry quickly, `GRANT_LIMIT_PER_HOUR=0` to switch off the two-grants-per-hour limit, and `EXPIRED_TOKEN_MODE=200` to see what happens if bKash reports an expired token with HTTP 200 instead of 401. The mock is not bKash: some error codes are approximations, so always re-test in the real sandbox.
 
 ## Development
 

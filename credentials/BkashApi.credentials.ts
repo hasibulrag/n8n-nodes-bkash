@@ -55,9 +55,28 @@ export class BkashApi implements ICredentialType {
 					value: 'production',
 					description: BKASH_BASE_URLS.production,
 				},
+				{
+					name: 'Custom URL',
+					value: 'custom',
+					description: 'Any base URL, for example a local mock bKash server',
+				},
 			],
 			default: 'sandbox',
 			description: 'Which bKash environment to call',
+		},
+		{
+			displayName: 'Custom Base URL',
+			name: 'customBaseUrl',
+			type: 'string',
+			default: 'http://localhost:4000',
+			placeholder: 'http://localhost:4000',
+			description:
+				'Base URL to call instead of bKash, without a trailing slash. Endpoint paths such as /tokenized/checkout/create are added to it.',
+			displayOptions: {
+				show: {
+					environment: ['custom'],
+				},
+			},
 		},
 		{
 			displayName: 'ID Token',
@@ -111,7 +130,7 @@ export class BkashApi implements ICredentialType {
 	async preAuthentication(this: IHttpRequestHelper, credentials: ICredentialDataDecryptedObject) {
 		const response = (await this.helpers.httpRequest({
 			method: 'POST',
-			url: `${getBkashBaseUrl(credentials.environment)}${BKASH_ENDPOINTS.grant}`,
+			url: `${getBkashBaseUrl(credentials)}${BKASH_ENDPOINTS.grant}`,
 			headers: {
 				Accept: 'application/json',
 				'Content-Type': 'application/json',
@@ -152,7 +171,7 @@ export class BkashApi implements ICredentialType {
 	// valid, and with HTTP 401/403 when they are not.
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: `={{$credentials.environment === "production" ? "${BKASH_BASE_URLS.production}" : "${BKASH_BASE_URLS.sandbox}"}}`,
+			baseURL: `={{$credentials.environment === "production" ? "${BKASH_BASE_URLS.production}" : $credentials.environment === "custom" ? String($credentials.customBaseUrl).trim().replace(/\\/+$/, "") : "${BKASH_BASE_URLS.sandbox}"}}`,
 			url: BKASH_ENDPOINTS.paymentStatus,
 			method: 'POST',
 			headers: {

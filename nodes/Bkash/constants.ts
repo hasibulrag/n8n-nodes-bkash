@@ -12,7 +12,7 @@ export const BKASH_BASE_URLS = {
 	production: 'https://tokenized.pay.bka.sh/v1.2.0-beta',
 } as const;
 
-export type BkashEnvironment = keyof typeof BKASH_BASE_URLS;
+export type BkashEnvironment = keyof typeof BKASH_BASE_URLS | 'custom';
 
 /** bKash closes requests that run longer than 30 seconds. */
 export const BKASH_TIMEOUT_MS = 30_000;
@@ -31,6 +31,28 @@ export const BKASH_ENDPOINTS = {
 	refund: '/tokenized/checkout/payment/refund',
 } as const;
 
-export function getBkashBaseUrl(environment: unknown): string {
-	return environment === 'production' ? BKASH_BASE_URLS.production : BKASH_BASE_URLS.sandbox;
+/**
+ * Resolves the base URL from the credential values.
+ *
+ * `custom` points the node at any base URL, for example a local mock bKash
+ * server (see `mock-server/`) or a new bKash API version, without a code
+ * change. A trailing slash is removed so endpoint paths join cleanly.
+ */
+export function getBkashBaseUrl(credentials: {
+	environment?: unknown;
+	customBaseUrl?: unknown;
+}): string {
+	if (credentials.environment === 'production') {
+		return BKASH_BASE_URLS.production;
+	}
+	if (credentials.environment === 'custom') {
+		const url = String(credentials.customBaseUrl ?? '')
+			.trim()
+			.replace(/\/+$/, '');
+		if (url === '') {
+			throw new Error('bKash credential: "Custom Base URL" is empty');
+		}
+		return url;
+	}
+	return BKASH_BASE_URLS.sandbox;
 }

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `Custom URL` environment in the `bKash API` credential, with a `Custom Base URL` field, to call a mock server or another bKash API host.
+- Zero-dependency mock bKash server (`npm run mock`) with a fake payment page, token expiry, the hourly grant limit, test-wallet failures, agreements and refunds.
+- End-to-end tests that run the built node against the mock server.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added
