@@ -4,6 +4,8 @@ An n8n community node for the [bKash](https://www.bkash.com/) Payment Gateway, b
 
 > **Unofficial.** bKash Limited did not make this package and does not endorse or support it. "bKash" is a trademark of bKash Limited. Test everything in the sandbox before you take real money.
 
+> **Status: early release (0.1.x).** The node passes its offline tests and a full payment flow against the bundled mock bKash server, but it has not yet been run against the live bKash sandbox. If something fails with real credentials, please [open an issue](https://github.com/hasibulrag/n8n-nodes-bkash/issues).
+
 [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Payment flow](#the-callback-payment-flow) · [Sandbox testing](#sandbox-testing) · [Development](#development) · [Disclaimer](#disclaimer)
 
 ## Installation

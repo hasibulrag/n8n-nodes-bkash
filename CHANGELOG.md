@@ -4,16 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
+First public release.
+
 ### Added
 
 - `Custom URL` environment in the `bKash API` credential, with a `Custom Base URL` field, to call a mock server or another bKash API host.
 - Zero-dependency mock bKash server (`npm run mock`) with a fake payment page, token expiry, the hourly grant limit, test-wallet failures, agreements and refunds.
 - End-to-end tests that run the built node against the mock server.
-
-## [0.1.0] - 2026-11-23
-
-### Added
-
 - `bKash API` credential with Sandbox and Production environments. The token grant is cached in an expirable field, so bKash's limit of two grants per hour is respected.
 - `bKash` node:
   - Payment: Create (mode `0011` checkout or `0001` with an agreement), Execute, Query.
