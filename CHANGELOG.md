@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-15
+
+### Changed
+
+- Package `author` now matches the npm maintainer account, as required for n8n Creator Portal verification.
+- The publish workflow runs only when a GitHub release is published.
+
 ## [0.1.1] - 2026-12-15
 
 ### Changed
@@ -30,5 +37,6 @@ First public release.
 - Example workflow `examples/payment-flow.json`.
 - GitHub Actions CI, plus npm publishing with provenance.
 
+[0.1.2]: https://github.com/hasibulrag/n8n-nodes-bkash/releases/tag/v0.1.2
 [0.1.1]: https://github.com/hasibulrag/n8n-nodes-bkash/releases/tag/v0.1.1
 [0.1.0]: https://github.com/hasibulrag/n8n-nodes-bkash/releases/tag/v0.1.0
